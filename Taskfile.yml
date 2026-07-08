@@ -1,0 +1,29 @@
+# https://taskfile.dev
+
+version: '3'
+
+tasks:
+  build:
+    desc: Build project
+    cmds:
+      - go build ./...
+
+  format:
+    desc: Format code
+    cmds:
+      - go fmt ./...
+
+  lint:
+    desc: Run lint
+    cmds:
+      - golangci-lint run
+
+  run:
+    desc: Run project
+    cmds:
+      - go run ./cmd/cli/main.go
+
+  test:
+    desc: Run tests
+    cmds:
+      - go test ./... {{.CLI_ARGS}}
