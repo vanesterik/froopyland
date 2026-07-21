@@ -9,10 +9,12 @@ import (
 )
 
 type State struct {
-	Width        int
-	Height       int
-	ColorMode    mode.ColorMode
-	ShowFullHelp bool
+	Width         int
+	Height        int
+	ColorMode     mode.ColorMode
+	ShowFullHelp  bool
+	PaletteIndex  int
+	PaletteOffset int
 }
 
 type Model struct {
@@ -26,7 +28,7 @@ func NewModel() Model {
 		input: input.New(),
 		keys:  NewKeyMap(),
 		state: State{
-			ColorMode:    mode.Hue,
+			ColorMode:    mode.Lightness,
 			ShowFullHelp: false,
 		},
 	}

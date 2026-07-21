@@ -1,104 +1,80 @@
 package utils
 
 import (
-	"errors"
 	"fmt"
 	"math"
 
 	"github.com/lucasb-eyer/go-colorful"
 )
 
-func GetStepRange(size, total, entry float64) ([]float64, error) {
-	if total < size {
-		return nil, errors.New("total must be greater than size")
+func GetChromaRange(hex string, degrees float64) ([]string, error) {
+	if degrees <= 0 || degrees > 100 {
+		return nil, fmt.Errorf("degrees must be > 0 and <= 100")
 	}
 
-	steps := int(math.Floor(total / size))
-	rng := make([]float64, 0, steps)
-	for i := range steps {
-		rng = append(rng, float64(i)*size)
+	color, err := colorful.Hex(hex)
+	if err != nil {
+		return nil, fmt.Errorf("invalid hex color: %w", err)
 	}
 
-	index := -1
-	for i, v := range rng {
-		if v == entry {
-			index = i
-			break
-		}
+	hue, _, luminance := color.Hcl()
+
+	steps := max(1, int(math.Floor(100.0/degrees)))
+	out := make([]string, 0, steps+1)
+
+	for index := range steps + 1 {
+		chroma := min(100.0, float64(index)*degrees)
+		next := colorful.Hcl(hue, chroma/100.0, luminance).Clamped()
+		out = append(out, next.Hex())
 	}
 
-	if index == -1 {
-		out := make([]float64, len(rng))
-		copy(out, rng)
-		return out, nil
-	}
-
-	out := append([]float64{}, rng[index:]...)
-	out = append(out, rng[:index]...)
 	return out, nil
 }
 
 func GetHueRange(hex string, degrees float64) ([]string, error) {
-	c, err := colorful.Hex(hex)
+	if degrees <= 0 || degrees > 360 {
+		return nil, fmt.Errorf("degrees must be > 0 and <= 360")
+	}
+
+	color, err := colorful.Hex(hex)
 	if err != nil {
 		return nil, fmt.Errorf("invalid hex color: %w", err)
 	}
 
-	h, s, l := c.Hsl()
-	rangeValues, err := GetStepRange(degrees, 360, h)
-	if err != nil {
-		return nil, err
-	}
+	hue, saturation, luminance := color.Hsl()
+	steps := max(1, int(math.Floor(360.0/degrees)))
 
-	out := make([]string, 0, len(rangeValues))
-	for _, step := range rangeValues {
-		next := colorful.Hsl(step, s, l)
+	out := make([]string, 0, steps)
+	for index := range steps {
+		nextHue := math.Mod(hue+float64(index)*degrees, 360.0)
+		next := colorful.Hsl(nextHue, saturation, luminance)
 		out = append(out, next.Hex())
 	}
+
 	return out, nil
 }
 
 func GetLightnessRange(hex string, degrees float64) ([]string, error) {
-	c, err := colorful.Hex(hex)
+	if degrees <= 0 || degrees > 100 {
+		return nil, fmt.Errorf("degrees must be > 0 and <= 100")
+	}
+
+	color, err := colorful.Hex(hex)
 	if err != nil {
 		return nil, fmt.Errorf("invalid hex color: %w", err)
 	}
 
-	h, s, l := c.Hsl()
-	lPercent := l * 100
+	hue, saturation, _ := color.Hsl()
 
-	rangeValues, err := GetStepRange(degrees, 100, lPercent)
-	if err != nil {
-		return nil, err
-	}
+	steps := max(1, int(math.Floor(100.0/degrees)))
+	out := make([]string, 0, steps+1)
 
-	out := make([]string, 0, len(rangeValues))
-	for _, step := range rangeValues {
-		next := colorful.Hsl(h, s, step/100)
+	for index := range steps + 1 {
+		luminance := max(0.0, 100.0-float64(index)*degrees)
+		next := colorful.Hsl(hue, saturation, luminance/100.0).Clamped()
 		out = append(out, next.Hex())
 	}
-	return out, nil
-}
 
-func GetChromaRange(hex string, degrees float64) ([]string, error) {
-	c, err := colorful.Hex(hex)
-	if err != nil {
-		return nil, fmt.Errorf("invalid hex color: %w", err)
-	}
-
-	h, chroma, l := c.Hcl()
-	cPercent := chroma * 100
-
-	rangeValues, err := GetStepRange(degrees, 100, cPercent)
-	if err != nil {
-		return nil, err
-	}
-
-	out := make([]string, 0, len(rangeValues))
-	for _, step := range rangeValues {
-		next := colorful.Hcl(h, step/100, l)
-		out = append(out, next.Hex())
-	}
 	return out, nil
 }
 

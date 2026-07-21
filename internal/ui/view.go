@@ -20,11 +20,11 @@ func (model Model) View() tea.View {
 	}
 
 	palette := palette.Palette{
-		Color:     "#C0FFEE",
-		ColorMode: model.state.ColorMode,
-		Degrees:   3.0,
-		Height:    model.state.Height - header.GetHeight() - help.GetHeight(),
-		Width:     model.state.Width,
+		Colors:        model.paletteColors(),
+		Height:        model.state.Height - header.GetHeight() - help.GetHeight(),
+		Width:         model.state.Width,
+		SelectedIndex: model.state.PaletteIndex,
+		Offset:        model.state.PaletteOffset,
 	}
 
 	content := lipgloss.JoinVertical(

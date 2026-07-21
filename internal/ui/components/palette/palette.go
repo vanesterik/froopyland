@@ -4,62 +4,48 @@ import (
 	"strings"
 
 	"charm.land/lipgloss/v2"
-	"github.com/vanesterik/froopyland/internal/ui/components/mode"
 	"github.com/vanesterik/froopyland/internal/ui/components/swatch"
-	"github.com/vanesterik/froopyland/internal/utils"
 )
 
 type Palette struct {
-	Color     string
-	Degrees   float64
-	ColorMode mode.ColorMode
-	Height    int
-	Width     int
+	Colors        []string
+	Height        int
+	Offset        int
+	SelectedIndex int
+	Width         int
 }
 
 func (palette Palette) View() string {
-	switch palette.ColorMode {
-	case mode.Lightness:
-		lightnessRange, _ := utils.GetLightnessRange(palette.Color, palette.Degrees)
-		return render(lightnessRange, palette.Width, palette.Height)
-
-	case mode.Chroma:
-		chromaRange, _ := utils.GetChromaRange(palette.Color, palette.Degrees)
-		return render(chromaRange, palette.Width, palette.Height)
-
-	case mode.Hue:
-		fallthrough
-	default:
-		hueRange, _ := utils.GetHueRange(palette.Color, palette.Degrees)
-		return render(hueRange, palette.Width, palette.Height)
-	}
-}
-
-func render(colors []string, width int, height int) string {
-	if height <= 0 || len(colors) == 0 {
+	if palette.Height <= 0 || len(palette.Colors) == 0 {
 		return ""
 	}
 
 	swatchHeight := 3
-	swatchAmount := min(height/swatchHeight, len(colors))
-	colors = colors[:swatchAmount]
+	visible := max(1, palette.Height/swatchHeight)
 
-	swatches := make([]string, 0, len(colors))
-	for index, color := range colors {
+	selected := min(max(palette.SelectedIndex, 0), len(palette.Colors)-1)
+
+	maxOffset := max(0, len(palette.Colors)-visible)
+	offset := min(max(palette.Offset, 0), maxOffset)
+
+	start := offset
+	end := min(start+visible, len(palette.Colors))
+	window := palette.Colors[start:end]
+
+	swatches := make([]string, 0, len(window))
+	for i, color := range window {
+		globalIndex := start + i
 		swatches = append(swatches, swatch.Swatch{
 			Color:    color,
-			Width:    width,
-			Selected: index == 0,
+			Width:    palette.Width,
+			Selected: globalIndex == selected,
 		}.View())
 	}
 
-	palette := lipgloss.JoinVertical(lipgloss.Top, swatches...)
-
-	usedHeight := lipgloss.Height(palette)
-	if usedHeight < height {
-		remainingHeight := height - usedHeight
-		palette += strings.Repeat("\n", remainingHeight)
+	view := lipgloss.JoinVertical(lipgloss.Top, swatches...)
+	used := lipgloss.Height(view)
+	if used < palette.Height {
+		view += strings.Repeat("\n", palette.Height-used)
 	}
-
-	return palette
+	return view
 }
