@@ -27,3 +27,8 @@ tasks:
     desc: Run tests
     cmds:
       - go test ./... {{.CLI_ARGS}}
+
+  test:watch:
+    desc: Watch Go files and rerun tests
+    cmds:
+      - find . -name '*.go' | entr -c task test -- -v

@@ -1,16 +1,37 @@
 package swatch
 
-import "charm.land/lipgloss/v2"
+import (
+	"charm.land/lipgloss/v2"
+	"github.com/vanesterik/froopyland/internal/utils"
+)
 
-func New(color string, width int) string {
-	s := lipgloss.
+type Swatch struct {
+	Color    string
+	Selected bool
+	Width    int
+}
+
+func (swatch Swatch) View() string {
+	isDark, _ := utils.IsDarkColor(swatch.Color)
+	foreground := "#FFFFFF"
+	if !isDark {
+		foreground = "#000000"
+	}
+
+	prefix := "    "
+	suffix := ""
+	if swatch.Selected {
+		prefix = ">>> "
+		suffix = " <<<"
+	}
+
+	style := lipgloss.
 		NewStyle().
-		Margin(0, 1, 0, 0).
-		Padding(2, 1).
-		Background(lipgloss.Color(color)).
-		Foreground(lipgloss.Color("#000000")).
-		Width(width).
-		Render(color)
+		Background(lipgloss.Color(swatch.Color)).
+		Foreground(lipgloss.Color(foreground)).
+		Padding(1, 2).
+		Width(swatch.Width).
+		Render(prefix + swatch.Color + suffix)
 
-	return s
+	return style
 }

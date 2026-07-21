@@ -4,51 +4,51 @@ import (
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
+	"github.com/vanesterik/froopyland/internal/ui/components/mode"
 )
 
-func (m Model) updateFocusedInput(msg tea.Msg) (tea.Model, tea.Cmd) {
+func (model Model) updateFocusedInput(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
-	m.input, cmd = m.input.Update(msg)
-	return m, cmd
+	model.input, cmd = model.input.Update(msg)
+	return model, cmd
 }
 
-func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+func (model Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
-		m.state.Width = msg.Width
-		m.state.Height = msg.Height
-
-		horizontalFrame, _ := m.styles.FrameSize()
-		innerWidth := max(0, msg.Width-horizontalFrame)
-		m.help.SetWidth(innerWidth)
-		m.input.SetWidth(innerWidth)
+		model.state.Width = msg.Width
+		model.state.Height = msg.Height
 
 	case tea.KeyPressMsg:
 		// If the input is focused, we want to let it handle key presses first.
-		if m.input.Focused() {
+		if model.input.Focused() {
 			// If the user presses "esc", we want to blur the input and return to the main view.
 			if msg.String() == "esc" {
-				m.input.Blur()
-				return m, nil
+				model.input.Blur()
+				return model, nil
 			}
 			// Otherwise, we let the input handle the key press.
-			return m.updateFocusedInput(msg)
+			return model.updateFocusedInput(msg)
 		}
 
 		switch {
-		case key.Matches(msg, m.keys.Color):
-			m.input.Focus()
-			return m, textinput.Blink
-		case key.Matches(msg, m.keys.Help):
-			m.help.Toggle()
-		case key.Matches(msg, m.keys.Quit):
-			return m, tea.Quit
+		case key.Matches(msg, model.keys.InputColor):
+			model.input.Focus()
+			return model, textinput.Blink
+		case key.Matches(msg, model.keys.PrevMode):
+			model.state.ColorMode = mode.PreviousColorMode(model.state.ColorMode)
+		case key.Matches(msg, model.keys.NextMode):
+			model.state.ColorMode = mode.NextColorMode(model.state.ColorMode)
+		case key.Matches(msg, model.keys.Help):
+			model.state.ShowFullHelp = !model.state.ShowFullHelp
+		case key.Matches(msg, model.keys.Quit):
+			return model, tea.Quit
 		}
 	}
 
-	if m.input.Focused() {
-		return m.updateFocusedInput(msg)
+	if model.input.Focused() {
+		return model.updateFocusedInput(msg)
 	}
 
-	return m, nil
+	return model, nil
 }

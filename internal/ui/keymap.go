@@ -4,14 +4,14 @@ import "charm.land/bubbles/v2/key"
 
 // KeyMap defines all key bindings shown in the help component.
 type KeyMap struct {
-	CursorUp   key.Binding
-	CursorDown key.Binding
-	NextPane   key.Binding
-	PrevPane   key.Binding
-	Pick       key.Binding
-	Color      key.Binding
-	Help       key.Binding
-	Quit       key.Binding
+	CursorUp    key.Binding
+	CursorDown  key.Binding
+	NextMode    key.Binding
+	PrevMode    key.Binding
+	SelectColor key.Binding
+	InputColor  key.Binding
+	Help        key.Binding
+	Quit        key.Binding
 }
 
 func NewKeyMap() KeyMap {
@@ -24,19 +24,19 @@ func NewKeyMap() KeyMap {
 			key.WithKeys("down", "j"),
 			key.WithHelp("↓/j", "down"),
 		),
-		PrevPane: key.NewBinding(
+		PrevMode: key.NewBinding(
 			key.WithKeys("left", "h", "pgup", "b", "u"),
-			key.WithHelp("←/h/pgup", "prev pane"),
+			key.WithHelp("←/h/pgup", "prev mode"),
 		),
-		NextPane: key.NewBinding(
+		NextMode: key.NewBinding(
 			key.WithKeys("right", "l", "pgdown", "f", "d"),
-			key.WithHelp("→/l/pgdn", "next pane"),
+			key.WithHelp("→/l/pgdn", "next mode"),
 		),
-		Pick: key.NewBinding(
+		SelectColor: key.NewBinding(
 			key.WithKeys("enter"),
-			key.WithHelp("enter", "copy color"),
+			key.WithHelp("enter", "select color"),
 		),
-		Color: key.NewBinding(
+		InputColor: key.NewBinding(
 			key.WithKeys("/"),
 			key.WithHelp("/", "input color"),
 		),
@@ -53,15 +53,15 @@ func NewKeyMap() KeyMap {
 
 // ShortHelp returns keybindings to be shown in the mini help view.
 func (k KeyMap) ShortHelp() []key.Binding {
-	return []key.Binding{k.CursorUp, k.CursorDown, k.Pick, k.Color, k.Help, k.Quit}
+	return []key.Binding{k.CursorUp, k.CursorDown, k.SelectColor, k.InputColor, k.Help, k.Quit}
 }
 
 // FullHelp returns keybindings for the expanded help view.
 func (k KeyMap) FullHelp() [][]key.Binding {
 	return [][]key.Binding{
-		{k.CursorUp, k.CursorDown, k.PrevPane, k.NextPane},
-		{k.Pick},
-		{k.Color},
+		{k.CursorUp, k.CursorDown, k.PrevMode, k.NextMode},
+		{k.SelectColor},
+		{k.InputColor},
 		{k.Help, k.Quit},
 	}
 }

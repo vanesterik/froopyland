@@ -4,34 +4,34 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"charm.land/bubbles/v2/textinput"
-	"github.com/vanesterik/froopyland/internal/ui/components/help"
 	"github.com/vanesterik/froopyland/internal/ui/components/input"
+	"github.com/vanesterik/froopyland/internal/ui/components/mode"
 )
 
 type State struct {
-	Width  int
-	Height int
+	Width        int
+	Height       int
+	ColorMode    mode.ColorMode
+	ShowFullHelp bool
 }
 
-// Model orchestrates app state, feature updates, and rendering.
 type Model struct {
-	help   help.Help
-	input  textinput.Model
-	keys   KeyMap
-	state  State
-	styles Styles
+	input textinput.Model
+	keys  KeyMap
+	state State
 }
 
 func NewModel() Model {
 	return Model{
-		help:   help.New(),
-		input:  input.New(),
-		keys:   NewKeyMap(),
-		state:  State{},
-		styles: NewStyles(),
+		input: input.New(),
+		keys:  NewKeyMap(),
+		state: State{
+			ColorMode:    mode.Hue,
+			ShowFullHelp: false,
+		},
 	}
 }
 
-func (m Model) Init() tea.Cmd {
+func (model Model) Init() tea.Cmd {
 	return textinput.Blink
 }
