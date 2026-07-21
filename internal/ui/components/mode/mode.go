@@ -14,20 +14,11 @@ var allColorModes = []ColorMode{
 	Lightness,
 }
 
-func NextColorMode(current ColorMode) ColorMode {
+func ToggleColorMode(current ColorMode) ColorMode {
 	for index, mode := range allColorModes {
 		if mode == current {
 			return allColorModes[(index+1)%len(allColorModes)]
 		}
 	}
-	return Hue
-}
-
-func PreviousColorMode(current ColorMode) ColorMode {
-	for index, mode := range allColorModes {
-		if mode == current {
-			return allColorModes[(index-1+len(allColorModes))%len(allColorModes)]
-		}
-	}
-	return Hue
+	return Lightness
 }

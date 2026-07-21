@@ -10,6 +10,7 @@ import (
 
 func (model Model) View() tea.View {
 	header := header.Header{
+		Degrees:   model.state.Degrees,
 		InputView: model.input.View(),
 		Mode:      model.state.ColorMode,
 	}
@@ -21,8 +22,8 @@ func (model Model) View() tea.View {
 
 	palette := palette.Palette{
 		Colors:        model.paletteColors(),
-		Height:        model.state.Height - header.GetHeight() - help.GetHeight(),
-		Width:         model.state.Width,
+		Height:        model.state.ViewHeight - header.GetHeight() - help.GetHeight(),
+		Width:         model.state.ViewWidth,
 		SelectedIndex: model.state.PaletteIndex,
 		Offset:        model.state.PaletteOffset,
 	}

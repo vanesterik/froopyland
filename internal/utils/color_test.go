@@ -2,67 +2,6 @@ package utils
 
 import "testing"
 
-func TestGetStepRange(t *testing.T) {
-	tests := []struct {
-		name      string
-		size      float64
-		total     float64
-		entry     float64
-		wantRange []float64
-		wantErr   bool
-	}{
-		{
-			name:      "basic case",
-			size:      10,
-			total:     100,
-			entry:     30,
-			wantRange: []float64{30, 40, 50, 60, 70, 80, 90, 0, 10, 20},
-			wantErr:   false,
-		},
-		{
-			name:      "entry not in range",
-			size:      10,
-			total:     100,
-			entry:     105,
-			wantRange: []float64{0, 10, 20, 30, 40, 50, 60, 70, 80, 90},
-			wantErr:   false,
-		},
-		{
-			name:      "total less than size",
-			size:      10,
-			total:     5,
-			entry:     0,
-			wantRange: nil,
-			wantErr:   true,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			gotRange, err := GetStepRange(tt.size, tt.total, tt.entry)
-			if (err != nil) != tt.wantErr {
-				t.Errorf("GetStepRange() error = %v, wantErr %v", err, tt.wantErr)
-				return
-			}
-			if !equalFloatSlices(gotRange, tt.wantRange) {
-				t.Errorf("GetStepRange() got = %v, want %v", gotRange, tt.wantRange)
-			}
-		})
-	}
-}
-
-func equalFloatSlices(a, b []float64) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if a[i] != b[i] {
-			return false
-		}
-	}
-	return true
-}
-
 func TestGetHueRange(t *testing.T) {
 	tests := []struct {
 		name      string

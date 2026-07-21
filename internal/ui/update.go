@@ -11,8 +11,8 @@ import (
 func (model Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
-		model.state.Width = msg.Width
-		model.state.Height = msg.Height
+		model.state.ViewWidth = msg.Width
+		model.state.ViewHeight = msg.Height
 		model.clampPaletteWindow()
 
 	case tea.KeyPressMsg:
@@ -32,20 +32,25 @@ func (model Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			model.input.Focus()
 			return model, textinput.Blink
 
-		case key.Matches(msg, model.keys.CursorUp):
+		case key.Matches(msg, model.keys.PreviousColor):
 			model.state.PaletteIndex--
 			model.clampPaletteWindow()
 
-		case key.Matches(msg, model.keys.CursorDown):
+		case key.Matches(msg, model.keys.NextColor):
 			model.state.PaletteIndex++
 			model.clampPaletteWindow()
 
-		case key.Matches(msg, model.keys.PrevMode):
-			model.state.ColorMode = mode.PreviousColorMode(model.state.ColorMode)
+		case key.Matches(msg, model.keys.ToggleColorMode):
+			model.state.ColorMode = mode.ToggleColorMode(model.state.ColorMode)
 			model.clampPaletteWindow()
 
-		case key.Matches(msg, model.keys.NextMode):
-			model.state.ColorMode = mode.NextColorMode(model.state.ColorMode)
+		case key.Matches(msg, model.keys.DecreaseDegrees):
+			model.state.Degrees = max(model.state.Degrees-1.0, 1.0)
+			model.clampPaletteWindow()
+
+		case key.Matches(msg, model.keys.IncreaseDegrees):
+			limit := model.colorModeLimit()
+			model.state.Degrees = min(model.state.Degrees+1.0, limit)
 			model.clampPaletteWindow()
 
 		case key.Matches(msg, model.keys.Help):
@@ -71,17 +76,16 @@ func (model Model) updateFocusedInput(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (model Model) paletteColors() []string {
 	base := "#C0FFEE"
-	degrees := 3.0
 
 	switch model.state.ColorMode {
 	case mode.Lightness:
-		colors, _ := utils.GetLightnessRange(base, degrees)
+		colors, _ := utils.GetLightnessRange(base, model.state.Degrees)
 		return colors
 	case mode.Chroma:
-		colors, _ := utils.GetChromaRange(base, degrees)
+		colors, _ := utils.GetChromaRange(base, model.state.Degrees)
 		return colors
 	default:
-		colors, _ := utils.GetHueRange(base, degrees)
+		colors, _ := utils.GetHueRange(base, model.state.Degrees)
 		return colors
 	}
 }
@@ -98,10 +102,19 @@ func (model *Model) clampPaletteWindow() {
 	model.state.PaletteIndex = min(max(model.state.PaletteIndex, 0), colorCount-1)
 
 	swatchHeight := 3
-	visible := max(1, model.state.Height/swatchHeight)
+	visible := max(1, model.state.ViewHeight/swatchHeight)
 	maxOffset := max(0, colorCount-visible)
 	model.state.PaletteOffset = min(max(model.state.PaletteOffset, 0), maxOffset)
 
 	model.state.PaletteOffset = min(model.state.PaletteOffset, model.state.PaletteIndex)
 	model.state.PaletteOffset = max(model.state.PaletteOffset, model.state.PaletteIndex-visible+swatchHeight)
+}
+
+func (model Model) colorModeLimit() float64 {
+	switch model.state.ColorMode {
+	case mode.Hue:
+		return 360.0
+	default:
+		return 100.0
+	}
 }

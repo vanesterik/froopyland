@@ -4,33 +4,30 @@ import "charm.land/bubbles/v2/key"
 
 // KeyMap defines all key bindings shown in the help component.
 type KeyMap struct {
-	CursorUp    key.Binding
-	CursorDown  key.Binding
-	NextMode    key.Binding
-	PrevMode    key.Binding
-	SelectColor key.Binding
-	InputColor  key.Binding
-	Help        key.Binding
-	Quit        key.Binding
+	PreviousColor   key.Binding
+	NextColor       key.Binding
+	ToggleColorMode key.Binding
+	SelectColor     key.Binding
+	InputColor      key.Binding
+	IncreaseDegrees key.Binding
+	DecreaseDegrees key.Binding
+	Help            key.Binding
+	Quit            key.Binding
 }
 
 func NewKeyMap() KeyMap {
 	return KeyMap{
-		CursorUp: key.NewBinding(
+		PreviousColor: key.NewBinding(
 			key.WithKeys("up", "k"),
-			key.WithHelp("↑/k", "up"),
+			key.WithHelp("↑/k", "color up"),
 		),
-		CursorDown: key.NewBinding(
+		NextColor: key.NewBinding(
 			key.WithKeys("down", "j"),
-			key.WithHelp("↓/j", "down"),
+			key.WithHelp("↓/j", "color down"),
 		),
-		PrevMode: key.NewBinding(
-			key.WithKeys("left", "h", "pgup", "b", "u"),
-			key.WithHelp("←/h/pgup", "prev mode"),
-		),
-		NextMode: key.NewBinding(
-			key.WithKeys("right", "l", "pgdown", "f", "d"),
-			key.WithHelp("→/l/pgdn", "next mode"),
+		ToggleColorMode: key.NewBinding(
+			key.WithKeys("t"),
+			key.WithHelp("t", "toggle color mode"),
 		),
 		SelectColor: key.NewBinding(
 			key.WithKeys("enter"),
@@ -39,6 +36,14 @@ func NewKeyMap() KeyMap {
 		InputColor: key.NewBinding(
 			key.WithKeys("/"),
 			key.WithHelp("/", "input color"),
+		),
+		DecreaseDegrees: key.NewBinding(
+			key.WithKeys("left", "h", "pgup", "b", "a"),
+			key.WithHelp("←/h/pgup", "decrease degrees"),
+		),
+		IncreaseDegrees: key.NewBinding(
+			key.WithKeys("right", "l", "pgdown", "f", "d"),
+			key.WithHelp("→/l/pgdn", "increase degrees"),
 		),
 		Help: key.NewBinding(
 			key.WithKeys("?"),
@@ -51,16 +56,14 @@ func NewKeyMap() KeyMap {
 	}
 }
 
-// ShortHelp returns keybindings to be shown in the mini help view.
 func (k KeyMap) ShortHelp() []key.Binding {
-	return []key.Binding{k.CursorUp, k.CursorDown, k.SelectColor, k.InputColor, k.Help, k.Quit}
+	return []key.Binding{k.PreviousColor, k.NextColor, k.SelectColor, k.InputColor, k.Help, k.Quit}
 }
 
-// FullHelp returns keybindings for the expanded help view.
 func (k KeyMap) FullHelp() [][]key.Binding {
 	return [][]key.Binding{
-		{k.CursorUp, k.CursorDown, k.PrevMode, k.NextMode},
-		{k.SelectColor},
+		{k.PreviousColor, k.NextColor},
+		{k.ToggleColorMode, k.SelectColor},
 		{k.InputColor},
 		{k.Help, k.Quit},
 	}

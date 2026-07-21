@@ -9,12 +9,13 @@ import (
 )
 
 type State struct {
-	Width         int
-	Height        int
 	ColorMode     mode.ColorMode
-	ShowFullHelp  bool
+	Degrees       float64
 	PaletteIndex  int
 	PaletteOffset int
+	ShowFullHelp  bool
+	ViewHeight    int
+	ViewWidth     int
 }
 
 type Model struct {
@@ -29,6 +30,7 @@ func NewModel() Model {
 		keys:  NewKeyMap(),
 		state: State{
 			ColorMode:    mode.Lightness,
+			Degrees:      5.0,
 			ShowFullHelp: false,
 		},
 	}
