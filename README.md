@@ -40,7 +40,7 @@ To install **Froopyland**, you can use the following methods:
 
 If you have Go installed, you can use `go install`:
 ```bash
-go install github.com/vanesterik/froopyland@latest
+go install github.com/vanesterik/froopyland/cmd/cli@latest
 ```
 
 This will install the `froopyland` binary in your Go bin directory. Make sure this directory is in your PATH.
