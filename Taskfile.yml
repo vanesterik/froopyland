@@ -21,7 +21,7 @@ tasks:
   run:
     desc: Run project
     cmds:
-      - go run ./cmd/cli/main.go
+      - go run ./main.go
 
   test:
     desc: Run tests
