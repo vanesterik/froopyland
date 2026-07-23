@@ -9,10 +9,11 @@ import (
 
 type Palette struct {
 	Colors        []string
-	Height        int
 	Offset        int
 	SelectedIndex int
-	Width         int
+
+	Width  int
+	Height int
 }
 
 func (palette Palette) View() string {

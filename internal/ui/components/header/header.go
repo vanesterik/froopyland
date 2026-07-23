@@ -8,9 +8,10 @@ import (
 )
 
 type Header struct {
-	InputView string
-	Degrees   float64
-	Mode      mode.ColorMode
+	Color   string
+	Input   string
+	Degrees float64
+	Mode    mode.ColorMode
 }
 
 func (model Header) View() string {
@@ -25,7 +26,7 @@ func (model Header) View() string {
 		separator,
 		model.Degrees,
 		separator,
-		model.InputView,
+		model.Input,
 	)
 
 	style := lipgloss.

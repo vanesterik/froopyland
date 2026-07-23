@@ -17,3 +17,21 @@ func CountLinebreaks(components []string) []int {
 	}
 	return heights
 }
+
+func NormalizeInput(input string) string {
+	input = strings.ToLower(input)
+
+	var builder strings.Builder
+	builder.Grow(6)
+
+	for _, char := range input {
+		if (char >= '0' && char <= '9') || (char >= 'a' && char <= 'f') {
+			builder.WriteRune(char)
+			if builder.Len() == 6 {
+				break
+			}
+		}
+	}
+
+	return builder.String()
+}

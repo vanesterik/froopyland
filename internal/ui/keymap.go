@@ -6,44 +6,47 @@ import "charm.land/bubbles/v2/key"
 type KeyMap struct {
 	PreviousColor   key.Binding
 	NextColor       key.Binding
-	ToggleColorMode key.Binding
-	SelectColor     key.Binding
-	InputColor      key.Binding
 	IncreaseDegrees key.Binding
 	DecreaseDegrees key.Binding
-	Help            key.Binding
-	Quit            key.Binding
+
+	ToggleColorMode key.Binding
+
+	InputColor  key.Binding
+	SelectColor key.Binding
+
+	Help key.Binding
+	Quit key.Binding
 }
 
 func NewKeyMap() KeyMap {
 	return KeyMap{
 		PreviousColor: key.NewBinding(
-			key.WithKeys("up", "k"),
-			key.WithHelp("↑/k", "color up"),
+			key.WithKeys("up"),
+			key.WithHelp("↑", "upward"),
 		),
 		NextColor: key.NewBinding(
-			key.WithKeys("down", "j"),
-			key.WithHelp("↓/j", "color down"),
+			key.WithKeys("down"),
+			key.WithHelp("↓", "downward"),
 		),
 		ToggleColorMode: key.NewBinding(
 			key.WithKeys("t"),
-			key.WithHelp("t", "toggle color mode"),
+			key.WithHelp("t", "toggle mode"),
 		),
 		SelectColor: key.NewBinding(
 			key.WithKeys("enter"),
-			key.WithHelp("enter", "select color"),
+			key.WithHelp("enter", "select"),
 		),
 		InputColor: key.NewBinding(
 			key.WithKeys("/"),
-			key.WithHelp("/", "input color"),
+			key.WithHelp("/", "input"),
 		),
 		DecreaseDegrees: key.NewBinding(
-			key.WithKeys("left", "h", "pgup", "b", "a"),
-			key.WithHelp("←/h/pgup", "decrease degrees"),
+			key.WithKeys("left"),
+			key.WithHelp("←", "decrease"),
 		),
 		IncreaseDegrees: key.NewBinding(
-			key.WithKeys("right", "l", "pgdown", "f", "d"),
-			key.WithHelp("→/l/pgdn", "increase degrees"),
+			key.WithKeys("right"),
+			key.WithHelp("→", "increase"),
 		),
 		Help: key.NewBinding(
 			key.WithKeys("?"),
@@ -57,14 +60,21 @@ func NewKeyMap() KeyMap {
 }
 
 func (k KeyMap) ShortHelp() []key.Binding {
-	return []key.Binding{k.PreviousColor, k.NextColor, k.SelectColor, k.InputColor, k.Help, k.Quit}
+	return []key.Binding{
+		k.PreviousColor,
+		k.NextColor,
+		k.InputColor,
+		k.SelectColor,
+		k.Help,
+		k.Quit,
+	}
 }
 
 func (k KeyMap) FullHelp() [][]key.Binding {
 	return [][]key.Binding{
-		{k.PreviousColor, k.NextColor},
-		{k.ToggleColorMode, k.SelectColor},
-		{k.InputColor},
+		{k.PreviousColor, k.NextColor, k.IncreaseDegrees, k.DecreaseDegrees},
+		{k.ToggleColorMode},
+		{k.InputColor, k.SelectColor},
 		{k.Help, k.Quit},
 	}
 }

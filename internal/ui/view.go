@@ -3,26 +3,26 @@ package ui
 import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/vanesterik/froopyland/internal/ui/components/footer"
 	"github.com/vanesterik/froopyland/internal/ui/components/header"
-	"github.com/vanesterik/froopyland/internal/ui/components/help"
 	"github.com/vanesterik/froopyland/internal/ui/components/palette"
 )
 
 func (model Model) View() tea.View {
 	header := header.Header{
-		Degrees:   model.state.Degrees,
-		InputView: model.input.View(),
-		Mode:      model.state.ColorMode,
+		Color:   model.state.Color,
+		Degrees: model.state.Degrees,
+		Input:   model.widgets.Input.View(),
+		Mode:    model.state.ColorMode,
 	}
 
-	help := help.Help{
-		Keys:    model.keys,
-		ShowAll: model.state.ShowFullHelp,
+	footer := footer.Footer{
+		Help: model.widgets.Help.View(model.keys),
 	}
 
 	palette := palette.Palette{
 		Colors:        model.paletteColors(),
-		Height:        model.state.ViewHeight - header.GetHeight() - help.GetHeight(),
+		Height:        model.state.ViewHeight - header.GetHeight() - footer.GetHeight(),
 		Width:         model.state.ViewWidth,
 		SelectedIndex: model.state.PaletteIndex,
 		Offset:        model.state.PaletteOffset,
@@ -32,7 +32,7 @@ func (model Model) View() tea.View {
 		lipgloss.Left,
 		header.View(),
 		palette.View(),
-		help.View(),
+		footer.View(),
 	)
 
 	view := tea.NewView(content)
