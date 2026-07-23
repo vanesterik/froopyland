@@ -1,53 +1,64 @@
-Based on the suggested Go project structures, particularly the "Small CLI Tool" and the emphasis on using `internal/` for private application logic, here's a recommended structure for a Bubble Tea CLI application that clearly separates model, view, and update functions, as well as the UI components:
+![Froopyland](./froopyland.webp)
 
+# Froopyland
+
+**Froopyland** is a small command-line tool that features a TUI (Text User Interface) for browsing and exploring colors in a terminal. It is designed to be simple, fast, and easy to use, making it a quick draw tool in order to get that highlight or shade of color you are looking for when developing or designing.
+
+## Motivation
+
+More times than not, when developing frontend applications, I find myself needing to quickly find a shade, a highlight or an alternative based on a color I am using. I wanted to create a tool that would allow me to do this quickly and easily without having to open a browser or start an additional desktop application. With **Froopyland**, I can quickly find the color I need and copy it to my clipboard without any hassle - never leaving the terminal.
+
+There are many color tools out there, like 0to255, ColorHexa, etc. and these are great tools, but they are not as quick and easy to use as I would like them to be. (And don't get me started on the logins and ads that some of these sites have.) Just a simple, quick, and easy to use tool that I can use in my terminal is all I need. So I created **Froopyland**.
+
+## Name
+
+The name **Froopyland** is an episode in the TV show *Rick and Morty*. In the episode, Rick takes Beth to one of his earlier creations, an artificially generated world called **Froopyland** which he created to sequester Beth, who clearly showed strong psychotic tendencies as a child, and protect their neighborhood. It sounds a bit bleak, but the episode is actually a very funny and entertaining one. The world is very colorful and vibrant, which is why I thought it would be a good name for this project.
+
+## Installation
+
+To install **Froopyland**, you can use the following methods:
+
+### From Source
+
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/vanesterik/froopyland.git
+   cd froopyland
+   ```
+
+2. Build the application:
+   ```bash
+   go build -o bin/froopyland .
+   ```
+
+3. Move the binary to a directory in your PATH:
+   ```bash
+   mv bin/froopyland /usr/local/bin/
+   ```
+
+### Using Go Install
+
+If you have Go installed, you can use `go install`:
+```bash
+go install github.com/vanesterik/froopyland@latest
 ```
-mybubbleteacli/
-├── cmd/
-│   └── mybubbleteacli/
-│       └── main.go         # Application entry point, initializes and runs the Bubble Tea program
-├── internal/
-│   ├── config/             # Package for loading and managing application configuration
-│   │   └── config.go
-│   ├── tui/                # Contains the core Bubble Tea application logic (model, update, view)
-│   │   ├── model.go        # Defines the main Bubble Tea Model (application state) and Init method
-│   │   ├── update.go       # Implements the Update method for the main Model, handling messages
-│   │   ├── view.go         # Implements the View method for the main Model, rendering the UI
-│   │   ├── messages.go     # (Optional) Defines custom messages for inter-component communication or async operations
-│   │   └── components/     # (Optional) Sub-packages for reusable or complex UI components/sub-models
-│   │       ├── list_component/
-│   │       │   ├── model.go      # Model for a specific list UI component
-│   │       │   ├── update.go
-│   │       │   └── view.go
-│   │       └── form_component/
-│   │           ├── model.go      # Model for a specific form UI component
-│   │           ├── update.go
-│   │           └── view.go
-│   ├── data/               # Package for business logic, data fetching, or interactions with external services
-│   │   └── service.go
-│   └── util/               # General utility functions or helper modules
-│       └── helper.go
-├── go.mod                  # Go module definition file
-├── go.sum                  # Go module checksum file
-└── README.md               # Project overview and documentation
+
+This will install the `froopyland` binary in your Go bin directory. Make sure this directory is in your PATH.
+
+## Usage
+
+To run **Froopyland**, simply execute the following command in your terminal:
+```bash
+froopyland
 ```
 
-### Explanation of the Structure:
+![Screenshot](./screenshot.png)
 
-1.  **`cmd/mybubbleteacli/main.go`**:
-    *   This is the primary entry point for your application.
-    *   It should be kept minimal, responsible for parsing command-line arguments, loading configuration, initializing the main Bubble Tea `Model`, and then starting the Bubble Tea program using `tea.NewProgram(initialModel).Start()`.
-    *   The name of the subdirectory under `cmd/` (e.g., `mybubbleteacli`) typically matches the name of your executable.
+## License
 
-2.  **`internal/`**:
-    *   This directory holds private application code that is not intended to be imported by external projects. Most of your Bubble Tea application's specific logic will reside here.
-    *   **`internal/config/`**: Manages application configuration. Your `main.go` would load configuration from here, and the `tui` package might access it for various settings.
-    *   **`internal/tui/`**: This is the core of your Bubble Tea application.
-        *   **`model.go`**: Defines the main `Model` struct, which encapsulates the entire state of your CLI application. It also contains the `Init()` method, which performs initial setup for the program.
-        *   **`update.go`**: Implements the `Update()` method for your main `Model`. This function is responsible for processing messages (user input, internal events, asynchronous results) and updating the application's state accordingly.
-        *   **`view.go`**: Implements the `View()` method for your main `Model`. This function takes the current state and renders it into a string that Bubble Tea displays as the user interface.
-        *   **`messages.go` (Optional)**: A good place to define custom Go types that serve as messages for your `Update()` function. This helps in separating concerns and organizing asynchronous operations or inter-component communication.
-        *   **`components/` (Optional)**: For more complex UIs, you can break down distinct interactive elements (like a list, a form, a specific panel, or an entire screen) into their own Bubble Tea sub-models. Each sub-component would ideally have its own `model.go`, `update.go`, and `view.go` and be managed by the main `tui/model.go` through delegation.
-    *   **`internal/data/`**: If your Bubble Tea application needs to interact with databases, external APIs, or complex business logic that isn't directly part of the UI state, this package would house that logic. The `tui/update.go` would call functions in `data/`, which might then send messages back to the `tui` layer upon completion.
-    *   **`internal/util/`**: A package for general-purpose utility functions that are internal to your application but don't fit neatly into `config`, `tui`, or `data`.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-This structure keeps your application's concerns separated, promotes testability, and allows for scalability as your Bubble Tea CLI grows, adhering to Go's philosophy of "simplicity first, complexity when necessary".
+## Acknowledgements
+
+- [Rick and Morty](https://rickandmorty.fandom.com/wiki/Froopyland) for the inspiration behind the name.
+- [Bubble Tea](https://github.com/charmbracelet/bubbletea) for the TUI framework used in this project.

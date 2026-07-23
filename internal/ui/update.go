@@ -7,6 +7,7 @@ import (
 
 	"charm.land/bubbles/v2/key"
 	"charm.land/bubbles/v2/textinput"
+	"github.com/atotto/clipboard"
 	"github.com/vanesterik/froopyland/internal/ui/components/mode"
 	"github.com/vanesterik/froopyland/internal/utils"
 )
@@ -44,6 +45,7 @@ func (model Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			model.widgets.Input.SetValue(strings.TrimPrefix(model.state.Color, "#"))
 			model.state.PaletteIndex = model.indexOfColor(model.state.Color)
 			model.clampPaletteWindow()
+			clipboard.WriteAll(model.state.Color)
 			return model, nil
 
 		case key.Matches(msg, model.keys.PreviousColor):
